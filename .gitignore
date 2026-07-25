@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next / build
+.next/
+out/
+build/
+dist/
+tsconfig.tsbuildinfo
+
+# env & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# data & sessions (local runtime)
+data/*
+!data/.gitkeep
+prisma/*.db
+prisma/*.db-journal
+dev.db
+
+# logs / cache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.log
+
+# IDE
+.idea/
+.vscode/

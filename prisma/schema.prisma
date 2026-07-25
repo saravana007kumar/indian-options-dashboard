@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model OiSnapshot {
+  id           String   @id @default(cuid())
+  timestamp    DateTime
+  symbol       String   @default("NIFTY")
+  niftySpot    Float
+  totalCallOi  Int
+  totalPutOi   Int
+  callOiChange Int
+  putOiChange  Int
+  netOiFlow    Int
+  netOiFlowPct Float?
+  pcr          Float
+  pcrChange    Float?
+  spotMove     Float?
+  spotMovePct  Float?
+  bullScore    Int
+  bearScore    Int
+  marketBias   String
+  expiry       String   @default("")
+  atmStrike    Int?
+  source       String   @default("firstock")
+  createdAt    DateTime @default(now())
+
+  strikes StrikeSnapshot[]
+
+  @@unique([symbol, timestamp])
+  @@index([timestamp])
+  @@index([symbol, timestamp])
+  @@index([expiry])
+}
+
+model StrikeSnapshot {
+  id         String @id @default(cuid())
+  snapshotId String
+  strike     Int
+  callOi     Int
+  putOiChg   Int    @default(0)
+  putOi      Int
+  callOiChg  Int    @default(0)
+
+  snapshot OiSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@index([snapshotId, strike])
+}
+
+model DayClose {
+  id        String   @id @default(cuid())
+  tradeDate String   @unique
+  openSpot  Float
+  closeSpot Float
+  closedGreen Boolean
+}
+
+model FlowSnapshot {
+  id           String   @id @default(cuid())
+  timestamp    DateTime
+  symbol       String
+  expiry       String
+  spot         Float
+  atmStrike    Int
+  callVol      Int
+  putVol       Int
+  callBuy      Int
+  callSell     Int
+  putBuy       Int
+  putSell      Int
+  cpRatio      Float
+  sentiment    String
+  strikeCount  Int
+  source       String   @default("firstock")
+  createdAt    DateTime @default(now())
+
+  strikes StrikeFlow[]
+
+  @@index([symbol, timestamp])
+  @@index([timestamp])
+}
+
+model StrikeFlow {
+  id         String @id @default(cuid())
+  snapshotId String
+  strike     Int
+  callBuy    Int
+  callSell   Int
+  putBuy     Int
+  putSell    Int
+  callVol    Int
+  putVol     Int
+
+  snapshot FlowSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@index([snapshotId, strike])
+}
+
+model StraddleSnapshot {
+  id              String   @id @default(cuid())
+  timestamp       DateTime
+  symbol          String   @default("NIFTY")
+  expiry          String
+  spot            Float
+  strike          Int
+  cePrice         Float
+  pePrice         Float
+  straddlePrice   Float
+  syntheticFuture Float
+  source          String   @default("firstock")
+  createdAt       DateTime @default(now())
+
+  @@index([symbol, expiry, timestamp])
+  @@index([timestamp])
+}
